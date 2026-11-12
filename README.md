@@ -22,9 +22,12 @@ Rank 18 of 23 in the assembly Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How Kmerbraid works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot. ◆ step uses a method outside the reference library (figure 2).*
 
-It extracts canonical 31-mers while breaking at invalid or low-quality bases, uses two Bloom filters to identify repeated candidates, and counts those candidates exactly in a second read pass.
-It removes bounded low-support tips and bubbles by comparison with alternative paths.
-Unambiguous graph paths are compacted into unitigs, and isolated cycles are linearized for FASTA output.
+- Extracts canonical 31-mers, breaking at invalid or low-quality bases
+- Identifies repeated k-mer candidates with two Bloom filters
+- Counts candidates exactly in a second read pass
+- Removes bounded low-support tips and bubbles by comparison with alternative paths
+- Compacts unambiguous graph paths into unitigs
+- Outputs FASTA with isolated cycles linearized
 
 ## Design compared with established tools
 

@@ -50,8 +50,8 @@
 <text x="28" y="601.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
 <text x="28" y="624.04" font-size="14" fill="#202c3a" font-weight="600">Remove weak tips</text>
 <text x="28" y="644.32" font-size="12" fill="#56657a">Tips ≤33 k-mers: mean count</text>
-<text x="28" y="659.32" font-size="12" fill="#56657a">≤3.05; a rival ended arm has</text>
-<text x="28" y="674.32" font-size="12" fill="#56657a">≥1.45× that mean.</text>
+<text x="28" y="659.32" font-size="12" fill="#56657a">≤3.05; a rival at a dead end or</text>
+<text x="28" y="674.32" font-size="12" fill="#56657a">merge has ≥1.45× that mean.</text>
 <text x="28" y="688.96" font-size="11" fill="#56657a">Drops: weak tip k-mers</text>
 </g>
 <g data-stage="bubbles">

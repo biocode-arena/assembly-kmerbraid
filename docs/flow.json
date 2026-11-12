@@ -203,7 +203,7 @@
     {
       "id": "tips",
       "title": "Remove weak tips",
-      "detail": "Tips ≤33 k-mers: mean count ≤3.05; a rival ended arm has ≥1.45× that mean.",
+      "detail": "Tips ≤33 k-mers: mean count ≤3.05; a rival at a dead end or merge has ≥1.45× that mean.",
       "methods": [
         "graph_simplification/dead_end_and_bubble_removal/tip_removal"
       ],
