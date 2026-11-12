@@ -1,0 +1,100 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="1170" viewBox="0 0 480 1170" font-family="Inter, -apple-system, BlinkMacSystemFont, &#x27;Segoe UI&#x27;, Roboto, &#x27;Helvetica Neue&#x27;, Arial, &#x27;Liberation Sans&#x27;, sans-serif" role="img" aria-labelledby="figure-title figure-description">
+<title id="figure-title">How Kmerbraid works</title>
+<desc id="figure-description">Kmerbraid, assembly: 9 stages of the default run, with code evidence.</desc>
+<rect x="0.5" y="0.5" width="479" height="1169" fill="#ffffff" stroke="#d5dde1" rx="8"/>
+<text x="16" y="29.4" font-size="15" fill="#202c3a" font-weight="600">Kmerbraid</text>
+<text x="16" y="49.32" font-size="12" fill="#56657a">assembly · default run as benchmarked</text>
+<defs><marker id="arrow" markerWidth="7" markerHeight="6" refX="7" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="#56657a"/></marker></defs>
+<path d="M240,222 V246" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,314 V338" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,445 V469" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,558 V570 H124 V582" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,558 V570 H356 V582" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M124,704 V716 H240 V728" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M356,704 V716 H240 V728" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,835 V859" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,948 V972" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,1058 V1082" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)"/>
+<path d="M240,112 V136" fill="none" stroke="#56657a" stroke-width="1.5" marker-end="url(#arrow)" data-first-input="manifest"/>
+<g data-stage="encode">
+<rect x="16" y="136" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="157.04" font-size="14" fill="#202c3a" font-weight="600">Pool and encode reads</text>
+<text x="28" y="177.32" font-size="12" fill="#56657a">Require Illumina; pool FASTQs and encode canonical 31-mers from</text>
+<text x="28" y="192.32" font-size="12" fill="#56657a">A/C/G/T runs with Phred+33 quality ≥10.</text>
+<text x="28" y="206.96" font-size="11" fill="#56657a">Drops: invalid or Q&lt;10 k-mer windows</text>
+</g>
+<g data-stage="candidates">
+<rect x="16" y="246" width="448" height="68" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="267.04" font-size="14" fill="#202c3a" font-weight="600">Select repeated candidates</text>
+<text x="28" y="287.32" font-size="12" fill="#56657a">First pass: use 512 MiB and 128 MiB Bloom filters with three hashes</text>
+<text x="28" y="302.32" font-size="12" fill="#56657a">to flag repeated 31-mer candidates.</text>
+</g>
+<g data-stage="solid">
+<rect x="16" y="338" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="357.96" font-size="11" fill="#56657a" font-weight="600">Read error handling</text>
+<text x="28" y="380.04" font-size="14" fill="#202c3a" font-weight="600">Count and select solid k-mers</text>
+<text x="28" y="400.32" font-size="12" fill="#56657a">Rescan FASTQs; count Bloom-admitted 31-mers with exact keys, cap</text>
+<text x="28" y="415.32" font-size="12" fill="#56657a">counts at 255, and activate counts ≥2.</text>
+<text x="28" y="429.96" font-size="11" fill="#56657a">Drops: k-mers with fewer than 2 counts</text>
+</g>
+<g data-stage="graph">
+<rect x="16" y="469" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<rect x="28" y="481" width="8" height="8" transform="rotate(45 32 485)" fill="#D55E00"/>
+<text x="40" y="488.96" font-size="11" fill="#56657a" font-weight="600">Graph model</text>
+<text x="28" y="511.04" font-size="14" fill="#202c3a" font-weight="600">Define de Bruijn links</text>
+<text x="28" y="531.32" font-size="12" fill="#56657a">Use solid 31-mers as vertices; find implicit, oriented links through</text>
+<text x="28" y="546.32" font-size="12" fill="#56657a">30-base suffix–prefix overlaps.</text>
+</g>
+<g data-stage="tips">
+<rect x="16" y="582" width="216" height="122" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="601.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="624.04" font-size="14" fill="#202c3a" font-weight="600">Remove weak tips</text>
+<text x="28" y="644.32" font-size="12" fill="#56657a">Tips ≤33 k-mers: mean count</text>
+<text x="28" y="659.32" font-size="12" fill="#56657a">≤3.05; a rival ended arm has</text>
+<text x="28" y="674.32" font-size="12" fill="#56657a">≥1.45× that mean.</text>
+<text x="28" y="688.96" font-size="11" fill="#56657a">Drops: weak tip k-mers</text>
+</g>
+<g data-stage="bubbles">
+<rect x="248" y="582" width="216" height="122" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="260" y="601.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="260" y="624.04" font-size="14" fill="#202c3a" font-weight="600">Remove weak bubbles</text>
+<text x="260" y="644.32" font-size="12" fill="#56657a">Arms ≤33 k-mers: mean count</text>
+<text x="260" y="659.32" font-size="12" fill="#56657a">≤3.05; a rival at the same</text>
+<text x="260" y="674.32" font-size="12" fill="#56657a">merge has ≥1.45× that mean.</text>
+<text x="260" y="688.96" font-size="11" fill="#56657a">Drops: weak bubble arm k-mers</text>
+</g>
+<g data-stage="arcs">
+<rect x="16" y="728" width="448" height="107" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="747.96" font-size="11" fill="#56657a" font-weight="600">Graph simplification</text>
+<text x="28" y="770.04" font-size="14" fill="#202c3a" font-weight="600">Filter arcs during walks</text>
+<text x="28" y="790.32" font-size="12" fill="#56657a">At both arc ends: count 2 must tie local max; count 3 needs max ≤6;</text>
+<text x="28" y="805.32" font-size="12" fill="#56657a">counts ≥4 pass during unitig walks.</text>
+<text x="28" y="819.96" font-size="11" fill="#56657a">Drops: arcs failing either support test</text>
+</g>
+<g data-stage="unitigs">
+<rect x="16" y="859" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="878.96" font-size="11" fill="#56657a" font-weight="600">Repeat and path resolution</text>
+<text x="28" y="901.04" font-size="14" fill="#202c3a" font-weight="600">Walk unitigs</text>
+<text x="28" y="921.32" font-size="12" fill="#56657a">Walk unique in/out links from endpoints, then remaining vertices;</text>
+<text x="28" y="936.32" font-size="12" fill="#56657a">claim each canonical k-mer only once.</text>
+</g>
+<g data-stage="write">
+<rect x="16" y="972" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>
+<text x="28" y="993.04" font-size="14" fill="#202c3a" font-weight="600">Filter and write contigs</text>
+<text x="28" y="1013.32" font-size="12" fill="#56657a">Keep unitigs ≥500 bp, sort by decreasing length, and write FASTA</text>
+<text x="28" y="1028.32" font-size="12" fill="#56657a">with up to 100 bases per line.</text>
+<text x="28" y="1042.96" font-size="11" fill="#56657a">Drops: unitigs &lt;500 bp</text>
+</g>
+<g data-input="manifest">
+<rect x="16" y="64" width="448" height="48" fill="#edf2f3" rx="6"/>
+<text x="240" y="84.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Read manifest</text>
+<text x="240" y="101.96" font-size="11" fill="#56657a" text-anchor="middle">TSV: sample, tech, files</text>
+</g>
+<g>
+<rect x="16" y="1082" width="448" height="48" fill="none" rx="6" stroke="#202c3a" stroke-width="1.5"/>
+<text x="240" y="1102.68" font-size="13" fill="#202c3a" font-weight="600" text-anchor="middle">Contigs</text>
+<text x="240" y="1119.96" font-size="11" fill="#56657a" text-anchor="middle">FASTA</text>
+</g>
+<rect x="16" y="1148" width="8" height="8" transform="rotate(45 20 1152)" fill="#D55E00"/>
+<text x="30" y="1155.96" font-size="11" fill="#56657a">step uses a method outside the reference library (figure 2)</text>
+</svg>

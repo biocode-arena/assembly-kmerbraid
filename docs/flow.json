@@ -1,0 +1,519 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "Kmerbraid",
+  "category": "assembly",
+  "source": {
+    "files": [
+      "build.sh",
+      "run.sh",
+      "src/assembler.cpp"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-12"
+  },
+  "inputs": [
+    {
+      "id": "manifest",
+      "label": "Read manifest",
+      "format": "TSV: sample, tech, files",
+      "read": true
+    }
+  ],
+  "stages": [
+    {
+      "id": "encode",
+      "title": "Pool and encode reads",
+      "detail": "Require Illumina; pool FASTQs and encode canonical 31-mers from A/C/G/T runs with Phred+33 quality ≥10.",
+      "methods": [],
+      "condition": null,
+      "drops": "invalid or Q<10 k-mer windows",
+      "reads": [
+        "manifest"
+      ],
+      "evidence": [
+        {
+          "file": "run.sh",
+          "lines": [
+            8,
+            8
+          ],
+          "snippet": "exec \"$here/bin/community_assembler\" \"$1\" \"$2\" \"$3\""
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            386,
+            420
+          ],
+          "snippet": "if (tech != \"illumina\") fail(\"this build enters only the short (illumina) track\");"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            309,
+            322
+          ],
+          "snippet": "gzFile file = gzopen(path.c_str(), \"rb\");"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            41,
+            42
+          ],
+          "snippet": "constexpr unsigned K = 31;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            336,
+            351
+          ],
+          "snippet": "if (b < 0 || static_cast<unsigned char>(quality[i]) < static_cast<unsigned char>('+'"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            349,
+            351
+          ],
+          "snippet": "if (++valid >= K) function(std::min(rolling, reverse));"
+        }
+      ]
+    },
+    {
+      "id": "candidates",
+      "title": "Select repeated candidates",
+      "detail": "First pass: use 512 MiB and 128 MiB Bloom filters with three hashes to flag repeated 31-mer candidates.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            731,
+            742
+          ],
+          "snippet": "seen->observe_and_promote(key, *repeated);"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            115,
+            129
+          ],
+          "snippet": "for (unsigned i = 0; i < 3; ++i) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            123,
+            129
+          ],
+          "snippet": "if (old & mask) {"
+        }
+      ]
+    },
+    {
+      "id": "solid",
+      "title": "Count and select solid k-mers",
+      "detail": "Rescan FASTQs; count Bloom-admitted 31-mers with exact keys, cap counts at 255, and activate counts ≥2.",
+      "methods": [
+        "read_error_handling/kmer_based_correction/solid_kmer_filtering"
+      ],
+      "condition": null,
+      "drops": "k-mers with fewer than 2 counts",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            753,
+            758
+          ],
+          "snippet": "if (repeated->contains(key)) table.increment(key);"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            160,
+            168
+          ],
+          "snippet": "for (size_t probes = 0; probes < capacity_; ++probes, pos = (pos + 1) & mask_) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            242,
+            246
+          ],
+          "snippet": "while (old != 255 && !cell.compare_exchange_weak(old, static_cast<uint8_t>(old + 1),"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            46,
+            46
+          ],
+          "snippet": "constexpr unsigned SOLID_MINIMUM = 2;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            218,
+            224
+          ],
+          "snippet": "if (!find(canonical(oriented), slot, count) || count < SOLID_MINIMUM) return false;"
+        }
+      ]
+    },
+    {
+      "id": "graph",
+      "title": "Define de Bruijn links",
+      "detail": "Use solid 31-mers as vertices; find implicit, oriented links through 30-base suffix–prefix overlaps.",
+      "methods": [
+        "graph_model/de_bruijn_graph/single_k_de_bruijn"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            441,
+            452
+          ],
+          "snippet": "const uint64_t next = ((oriented << 2) & KMER_MASK) | b;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            455,
+            467
+          ],
+          "snippet": "const uint64_t previous = (oriented >> 2) | (b << shift);"
+        }
+      ]
+    },
+    {
+      "id": "tips",
+      "title": "Remove weak tips",
+      "detail": "Tips ≤33 k-mers: mean count ≤3.05; a rival ended arm has ≥1.45× that mean.",
+      "methods": [
+        "graph_simplification/dead_end_and_bubble_removal/tip_removal"
+      ],
+      "condition": null,
+      "drops": "weak tip k-mers",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            526,
+            546
+          ],
+          "snippet": "for (unsigned length = 0; length <= K + 1; ++length) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            529,
+            533
+          ],
+          "snippet": "path.tip = true;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            570,
+            580
+          ],
+          "snippet": "if (!paths[i].ended || paths[i].mean_count > 3.05) continue;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            573,
+            580
+          ],
+          "snippet": "const bool comparable = paths[i].tip ||"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            579,
+            595
+          ],
+          "snippet": "if (strongest >= paths[i].mean_count * 1.45) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            589,
+            597
+          ],
+          "snippet": "table.deactivate(slot);"
+        }
+      ]
+    },
+    {
+      "id": "bubbles",
+      "title": "Remove weak bubbles",
+      "detail": "Arms ≤33 k-mers: mean count ≤3.05; a rival at the same merge has ≥1.45× that mean.",
+      "methods": [
+        "graph_simplification/dead_end_and_bubble_removal/bubble_removal"
+      ],
+      "condition": null,
+      "drops": "weak bubble arm k-mers",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            526,
+            546
+          ],
+          "snippet": "for (unsigned length = 0; length <= K + 1; ++length) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            537,
+            541
+          ],
+          "snippet": "path.endpoint = next.key;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            570,
+            580
+          ],
+          "snippet": "if (!paths[i].ended || paths[i].mean_count > 3.05) continue;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            573,
+            580
+          ],
+          "snippet": "(!paths[j].tip && paths[j].endpoint == paths[i].endpoint);"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            579,
+            595
+          ],
+          "snippet": "if (strongest >= paths[i].mean_count * 1.45) {"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            589,
+            597
+          ],
+          "snippet": "table.deactivate(slot);"
+        }
+      ]
+    },
+    {
+      "id": "arcs",
+      "title": "Filter arcs during walks",
+      "detail": "At both arc ends: count 2 must tie local max; count 3 needs max ≤6; counts ≥4 pass during unitig walks.",
+      "methods": [
+        "graph_simplification/coverage_guided_pruning/local_relative_coverage_pruning"
+      ],
+      "condition": null,
+      "drops": "arcs failing either support test",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            477,
+            483
+          ],
+          "snippet": "if (count <= 2) return count == maximum;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            477,
+            483
+          ],
+          "snippet": "if (count == 3) return static_cast<unsigned>(count) * 2 >= maximum;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            482,
+            483
+          ],
+          "snippet": "if (!supported(next.count, choices.maximum) || !supported(from_count, inputs.maximum)) continue;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            498,
+            504
+          ],
+          "snippet": "if (!supported(previous.count, choices.maximum) || !supported(to_count, outputs.maximum)) continue;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            639,
+            646
+          ],
+          "snippet": "const Extensions after = successors(table, oriented);"
+        }
+      ]
+    },
+    {
+      "id": "unitigs",
+      "title": "Walk unitigs",
+      "detail": "Walk unique in/out links from endpoints, then remaining vertices; claim each canonical k-mer only once.",
+      "methods": [
+        "repeat_and_path_resolution/path_selection/unitig_extraction"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            639,
+            649
+          ],
+          "snippet": "if (before_next.degree != 1) break;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            639,
+            649
+          ],
+          "snippet": "if (!visited.claim(after.sole_slot)) break;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            665,
+            676
+          ],
+          "snippet": "if (!can_extend_back(table, forward)) start = forward;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            685,
+            688
+          ],
+          "snippet": "std::string contig = walk_unitig(table, visited, table.key_at(slot));"
+        }
+      ]
+    },
+    {
+      "id": "write",
+      "title": "Filter and write contigs",
+      "detail": "Keep unitigs ≥500 bp, sort by decreasing length, and write FASTA with up to 100 bases per line.",
+      "methods": [],
+      "condition": null,
+      "drops": "unitigs <500 bp",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            47,
+            47
+          ],
+          "snippet": "constexpr size_t MIN_CONTIG = 500;"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            675,
+            676
+          ],
+          "snippet": "if (contig.size() >= MIN_CONTIG) local[id].push_back(std::move(contig));"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            685,
+            688
+          ],
+          "snippet": "if (contig.size() >= MIN_CONTIG) local[0].push_back(std::move(contig));"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            695,
+            695
+          ],
+          "snippet": "std::sort(contigs.begin(), contigs.end(), [](const auto &a, const auto &b) { return a.size() > b.size(); });"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            699,
+            707
+          ],
+          "snippet": "output << sequence.substr(pos, 100) << '\\n';"
+        },
+        {
+          "file": "src/assembler.cpp",
+          "lines": [
+            770,
+            771
+          ],
+          "snippet": "write_fasta(output, contigs);"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "encode"
+    ],
+    [
+      "candidates"
+    ],
+    [
+      "solid"
+    ],
+    [
+      "graph"
+    ],
+    [
+      "tips",
+      "bubbles"
+    ],
+    [
+      "arcs"
+    ],
+    [
+      "unitigs"
+    ],
+    [
+      "write"
+    ]
+  ],
+  "loops": [],
+  "bypass": [],
+  "outputs": [
+    {
+      "id": "contigs",
+      "label": "Contigs",
+      "format": "FASTA"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "flow_has_accent_key": true,
+  "flow_stage_count": 9,
+  "flow_stage_titles": [
+    "Pool and encode reads",
+    "Select repeated candidates",
+    "Count and select solid k-mers",
+    "Define de Bruijn links",
+    "Remove weak tips",
+    "Remove weak bubbles",
+    "Filter arcs during walks",
+    "Walk unitigs",
+    "Filter and write contigs"
+  ],
+  "tool": "Kmerbraid",
+  "category": "assembly",
+  "ontology_task": "assembly",
+  "feed_date": "2026-11-11",
+  "ontology_row_count": 34,
+  "tool_method_count": 6,
+  "ontology_outside_count": 1,
+  "ontology_alt": "Kmerbraid ranks 18 of 23 in assembly (Combined 14.7, SOTA baseline 84.6). It uses 6 ontology methods; 1 is outside the reference library (1 published in field)."
+}
